@@ -1,5 +1,7 @@
 package org.eu.hanana.reimu.mc.hnnlib;
 
+import org.eu.hanana.reimu.mc.hnnlib.event.UrlFactoryEvent;
+import org.eu.hanana.reimu.mc.hnnlib.url.HananaInternalUrlFactory;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -31,6 +33,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.net.URL;
+
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(HananaLib.MODID)
 public class HananaLib {
@@ -38,7 +42,11 @@ public class HananaLib {
     public static final String MODID = "hananalib";
     // Directly reference a slf4j logger
     public static final Logger LOGGER = LogUtils.getLogger();
-
+    protected static boolean urlFactoryRegistered=false;
+    public static IEventBus HANANA_EVENT_BUS;
+    public static boolean isUrlFactoryRegistered() {
+        return urlFactoryRegistered;
+    }
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
@@ -56,6 +64,18 @@ public class HananaLib {
 
         // Register our mod's ModConfigSpec so that FML can create and load the config file for us
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        HANANA_EVENT_BUS=modContainer.getEventBus();
+        try {
+            // 注册自定义的URL流处理器工厂
+            URL.setURLStreamHandlerFactory(new HananaInternalUrlFactory());
+            LOGGER.info("URL.setURLStreamHandlerFactory success");
+            urlFactoryRegistered=true;
+        }catch (Throwable e){
+            urlFactoryRegistered=false;
+        }
+        if (HANANA_EVENT_BUS != null) {
+            HANANA_EVENT_BUS.post(new UrlFactoryEvent());
+        }
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

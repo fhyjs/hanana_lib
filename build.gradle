@@ -159,17 +159,61 @@ sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
 // Example configuration to allow publishing using the maven-publish plugin
+// 统一的 Maven 发布配置（仅定义一次，解决重复问题）
 publishing {
     publications {
-        register('mavenJava', MavenPublication) {
-            from components.java
+        mavenJava(MavenPublication) {
+            from components.java // 自动包含主jar和sources jar（因withSourcesJar()）
+
+            // 构件坐标（优先使用gradle.properties中的配置，避免硬编码）
+            groupId = project.group
+            artifactId = project.base.archivesName.get() // 使用mod_id作为artifactId
+            version = project.version
+
+            // POM文件配置
+            pom {
+                name = project.base.archivesName.get()
+                description = 'hananalib - NeoForge Mod Library'
+                url = 'https://github.com/fhyjs/hanana_lib'
+
+                licenses {
+                    license {
+                        name = 'MIT'
+                        url = 'https://opensource.org/licenses/MIT' // 修正MIT许可证地址
+                    }
+                }
+
+                scm {
+                    connection = 'scm:git:git://github.com/fhyjs/hanana_lib.git'
+                    developerConnection = 'scm:git:ssh://github.com/fhyjs/hanana_lib.git'
+                    url = 'https://github.com/fhyjs/hanana_lib'
+                }
+
+            }
         }
     }
+
     repositories {
         maven {
-            url "file://${project.projectDir}/repo"
+            // 私服仓库地址
+            url = uri('https://maven.hanana2.link:2053/releases')
+
+            // 认证信息（建议放在gradle.properties中，避免硬编码）
+            credentials {
+                username = lcUsername
+                password = lcPassword
+            }
         }
+
+        // 可选：添加本地仓库作为备用
+        mavenLocal()
     }
+}
+
+// 可选：修复Javadoc生成时的编码/警告问题（如果启用了withJavadocJar()）
+tasks.withType(Javadoc) {
+    options.encoding = 'UTF-8'
+    options.addStringOption('Xdoclint:none', '-quiet') // 忽略Javadoc警告
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -183,41 +227,10 @@ idea {
         downloadJavadoc = true
     }
 }
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java  // 发布 Java 项目
-
-            groupId = project.group  // 修改为您的组织 ID
-            artifactId = 'hananalib'  // 修改为您的项目名称
-            version = project.version  // 修改为您的版本号
-
-            // 这里可以添加其他信息，例如 POM 文件中的描述信息
-            pom {
-                name = 'hananalib'
-                description = 'hananalib'
-                //url = 'https://your.project.url'
-                licenses {
-                    license {
-                        name = 'Apache License 2.0'
-                        url = 'http://www.apache.org/licenses/LICENSE-2.0'
-                    }
-                }
-                scm {
-                    connection = 'scm:git:git://github.com/fhyjs/ottohub_api.git'
-                    developerConnection = 'scm:git:ssh://github.com/fhyjs/ottohub_api.git'
-                    url = 'https://github.com/fhyjs/ottohub_api'
-                }
-            }
-        }
-    }
-    repositories {
-        maven {
-            url 'https://maven.hanana2.link:2053/releases'
-            credentials {
-                username lcUsername
-                password lcPassword
-            }
-        }
-    }
+// 2. 生成源码包（关键）
+java {
+    // 启用源码Jar包生成
+    withSourcesJar()
+    // 可选：如果需要同时发布Javadoc包，取消下面注释
+     withJavadocJar()
 }
