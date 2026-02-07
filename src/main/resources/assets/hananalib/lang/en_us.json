@@ -1,0 +1,13 @@
+{
+  "itemGroup.hananalib": "Example Mod Tab",
+  "block.hananalib.example_block": "Example Block",
+  "item.hananalib.example_item": "Example Item",
+
+  "hananalib.configuration.title": "Hanana Lib Configs",
+  "hananalib.configuration.section.hananalib.common.toml": "Hanana Lib Configs",
+  "hananalib.configuration.section.hananalib.common.toml.title": "Hanana Lib Configs",
+  "hananalib.configuration.items": "Item List",
+  "hananalib.configuration.logDirtBlock": "Log Dirt Block",
+  "hananalib.configuration.magicNumberIntroduction": "Magic Number Text",
+  "hananalib.configuration.magicNumber": "Magic Number"
+}

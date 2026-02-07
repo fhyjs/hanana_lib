@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "org.eu.hanana.reimu.mc.hnnlib.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MixinClickEvent",
+    "MixinHoverEvent"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}
